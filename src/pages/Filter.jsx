@@ -115,7 +115,7 @@ const Filter = () => {
                             icon={transaction.icon}
                             date={moment(transaction.date).format('Do MMM YYYY')}
                             amount={transaction.amount}
-                            type={type}
+                            type={transaction.type}
                             hideDeleteBtn
                         />
                     ))}
