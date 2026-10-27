@@ -32,7 +32,11 @@ const Filter = () => {
                 sortOrder
             });
             console.log('transactions: ', response.data);
-            setTransactions(response.data);
+            const formattedTransactions = response.data.map(txn => ({
+                ...txn,
+                transactionType: type
+            }));
+            setTransactions(formattedTransactions);
         }catch (error) {
             console.error('Failed to fetch transactions: ', error);
             toast.error(error.message || "Failed to fetch transactions. Please try again.");
