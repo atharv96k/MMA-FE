@@ -62,7 +62,11 @@ const Filter = () => {
                         </div>
                         <div>
                             <label htmlFor="startdate" className="block text-sm font-medium mb-1">Start Date</label>
-                            <input value={startDate} id="startdate" type="date" className="w-full border rounded px-3 py-2" onChange={e => setStartDate(e.target.value)}/>
+                            <input value={startDate} id="startdate" type="date" className="w-full border rounded px-3 py-2" 
+                            onChange={e => {
+                                setStartDate(e.target.value);
+                                setTransactions([]);
+                            }}/>
                         </div>
                         <div>
                             <label htmlFor="enddate" className="block text-sm font-medium mb-1">End Date</label>
