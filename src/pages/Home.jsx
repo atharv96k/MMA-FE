@@ -4,7 +4,7 @@ import InfoCard from "../components/InfoCard.jsx";
 import {Coins, Wallet, WalletCards} from "lucide-react";
 import {addThousandsSeparator} from "../util/util.js";
 import {useNavigate} from "react-router-dom";
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
@@ -17,13 +17,11 @@ const Home = () => {
 
     const navigate = useNavigate();
     const [dashboardData, setDashboardData] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const isFetchingDashboardData = useRef(false);
 
-    const fetchDashboardData = async () => {
-        if (loading) return;
-
-        setLoading(true);
-
+    const fetchDashboardData = useCallback(async () => {
+        if (isFetchingDashboardData.current) return;
+        isFetchingDashboardData.current = true;
         try {
             const response = await axiosConfig.get(API_ENDPOINTS.DASHBOARD_DATA);
             if (response.status === 200) {
@@ -33,14 +31,13 @@ const Home = () => {
             console.error('Something went wrong while fetching dashboard data:', error);
             toast.error('Something went wrong!');
         } finally {
-            setLoading(false);
+            isFetchingDashboardData.current = false;
         }
-    }
+    }, []);
 
     useEffect(() => {
         fetchDashboardData();
-        return () => {};
-    }, []);
+    }, [fetchDashboardData]);
 
     return (
         <div>

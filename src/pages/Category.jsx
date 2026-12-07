@@ -2,7 +2,7 @@ import Dashboard from "../components/Dashboard.jsx";
 import {useUser} from "../hooks/useUser.jsx";
 import {Plus} from "lucide-react";
 import CategoryList from "../components/CategoryList.jsx";
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
@@ -11,17 +11,15 @@ import AddCategoryForm from "../components/AddCategoryForm.jsx";
 
 const Category = () => {
     useUser();
-    const [loading, setLoading] = useState(false);
     const [categoryData, setCategoryData] = useState([]);
     const [openAddCategoryModal, setOpenAddCategoryModal] = useState(false);
     const [openEditCategoryModal, setOpenEditCategoryModal] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(null);
 
-    const fetchCategoryDetails = async () => {
-        if (loading) return;
-
-        setLoading(true);
-
+    const isFetchingCategoryDetails = useRef(false);
+    const fetchCategoryDetails = useCallback(async () => {
+        if (isFetchingCategoryDetails.current) return;
+        isFetchingCategoryDetails.current = true;
         try {
             const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_CATEGORIES);
             if (response.status === 200) {
@@ -32,13 +30,13 @@ const Category = () => {
             // console.error('Something went wrong. Please try again.', error);
             toast.error(error.message);
         } finally {
-            setLoading(false);
+            isFetchingCategoryDetails.current = false;
         }
-    }
+    }, []);
 
     useEffect(() => {
         fetchCategoryDetails();
-    }, []);
+    }, [fetchCategoryDetails]);
 
     const handleAddCategory = async (category) => {
         const {name, type, icon} = category;
