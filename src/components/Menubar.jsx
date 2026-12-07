@@ -73,15 +73,16 @@ const Menubar = ({ activeMenu }) => {
                 <button
                     onClick={toggleDropdown}
                     aria-label="Open account menu"
+                    disabled={!user}
                     className="flex items-center justify-center w-10 h-10 bg-gray-100 hover:bg-gray-200
                     rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-800
-                    focus:ring-offset-2"
+                    focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     <ProfileAvatar />
                 </button>
 
                 {/* Dropdown Menu */}
-                {showDropdown && (
+                {showDropdown && user && (
                     <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
                         {/* User info section (optional) */}
                         <div className="px-4 py-3 border-b border-gray-100">

@@ -1,19 +1,27 @@
-import {createContext, useState} from "react";
+import {createContext, useCallback, useState} from "react";
 
 export const AppContext = createContext();
 
 export const AppContextProvider = ({children}) => {
 
     const [user, setUser] = useState(null);
+    const [isUserLoading, setIsUserLoading] = useState(() => Boolean(localStorage.getItem("token")));
 
-    const clearUser = () => {
+    const updateUser = useCallback((nextUser) => {
+        setUser(nextUser);
+        setIsUserLoading(false);
+    }, []);
+
+    const clearUser = useCallback(() => {
         setUser(null);
-    }
+        setIsUserLoading(false);
+    }, []);
 
     const contextValue = {
         user,
-        setUser,
-        clearUser
+        setUser: updateUser,
+        clearUser,
+        isUserLoading,
     }
 
     return (

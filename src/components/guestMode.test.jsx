@@ -4,6 +4,7 @@ import {useContext, useEffect} from "react";
 import {MemoryRouter, useLocation} from "react-router-dom";
 import {AppContext, AppContextProvider} from "../context/AppContext.jsx";
 import Menubar from "./Menubar.jsx";
+import Dashboard from "./Dashboard.jsx";
 import IncomeList from "./IncomeList.jsx";
 import ExpenseList from "./ExpenseList.jsx";
 
@@ -56,6 +57,36 @@ describe("guest mode UI", () => {
 
         expect(screen.getByText("Guest Mode")).not.toBeNull();
         expect(screen.queryByText(/delete account|change password/i)).toBeNull();
+    });
+
+    it("keeps the account menu unavailable until the profile is restored", () => {
+        render(
+            <AppContext.Provider value={{user: null, clearUser: vi.fn()}}>
+                <MemoryRouter>
+                    <Menubar activeMenu="Dashboard" />
+                </MemoryRouter>
+            </AppContext.Provider>
+        );
+
+        const accountButton = screen.getByRole("button", {name: "Open account menu"});
+        expect(accountButton.disabled).toBe(true);
+        fireEvent.click(accountButton);
+        expect(screen.queryByRole("button", {name: "Logout"})).toBeNull();
+    });
+
+    it("shows a loading state while restoring the authenticated profile", () => {
+        render(
+            <AppContext.Provider value={{user: null, isUserLoading: true}}>
+                <MemoryRouter>
+                    <Dashboard activeMenu="Dashboard">
+                        <p>Dashboard content</p>
+                    </Dashboard>
+                </MemoryRouter>
+            </AppContext.Provider>
+        );
+
+        expect(screen.getByRole("status").textContent).toContain("Loading your account...");
+        expect(screen.queryByText("Dashboard content")).toBeNull();
     });
 
     it("hides guest email-report actions while retaining them for regular users", () => {

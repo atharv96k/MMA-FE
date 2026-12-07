@@ -15,12 +15,13 @@ export const useUser = () => {
         }
 
         let isMounted = true;
+        const token = localStorage.getItem("token");
 
         const fetchUserInfo = async () => {
             try {
                 const response = await axiosConfig.get(API_ENDPOINTS.GET_USER_INFO);
 
-                if (isMounted && response.data) {
+                if (response.data && localStorage.getItem("token") === token) {
                     setUser({...response.data, isGuest: response.data.isGuest === true});
                 }
 
