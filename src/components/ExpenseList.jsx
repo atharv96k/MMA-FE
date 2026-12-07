@@ -1,16 +1,22 @@
 import moment from "moment";
 import {Download, Mail} from "lucide-react";
 import TransactionInfoCard from "./TransactionInfoCard.jsx";
+import {useContext} from "react";
+import {AppContext} from "../context/AppContext.jsx";
 
 const ExpenseList = ({ transactions, onDelete, onDownload, onEmail }) => {
+    const {user} = useContext(AppContext);
+    const isGuest = user?.isGuest === true;
     return (
         <div className="card">
             <div className="flex items-center justify-between">
                 <h5 className="text-lg">All Expanses</h5>
                 <div className="flex items-center justify-end gap-2">
-                    <button className="card-btn" onClick={onEmail}>
-                        <Mail size={15} className="text-base" /> Email
-                    </button>
+                    {!isGuest && (
+                        <button className="card-btn" onClick={onEmail}>
+                            <Mail size={15} className="text-base" /> Email
+                        </button>
+                    )}
                     <button className="card-btn" onClick={onDownload}>
                         <Download size={15} className="text-base" /> Download
                     </button>

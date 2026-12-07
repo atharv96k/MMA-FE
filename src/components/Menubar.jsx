@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, useContext } from "react";
-import {User, LogOut, X, Menu} from "lucide-react";
+import {LogOut, X, Menu} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {assets} from "../assets/assets.js";
 import {AppContext} from "../context/AppContext.jsx";
 import Sidebar from "./Sidebar.jsx";
+import ProfileAvatar from "./ProfileAvatar.jsx";
 
 const Menubar = ({ activeMenu }) => {
     const [openSideMenu, setOpenSideMenu] = useState(false);
@@ -69,11 +70,12 @@ const Menubar = ({ activeMenu }) => {
             <div className="relative" ref={dropdownRef}>
                 <button
                     onClick={toggleDropdown}
+                    aria-label="Open account menu"
                     className="flex items-center justify-center w-10 h-10 bg-gray-100 hover:bg-gray-200
                     rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-800
                     focus:ring-offset-2"
                 >
-                    <img src={user?.profileImageUrl} alt="profile" className="w-10 h-10 rounded-full"/>
+                    <ProfileAvatar />
                 </button>
 
                 {/* Dropdown Menu */}
@@ -83,21 +85,18 @@ const Menubar = ({ activeMenu }) => {
                         <div className="px-4 py-3 border-b border-gray-100">
                             <div className="flex items-center gap-3">
                                 <div className="flex items-center justify-center w-8 h-8 bg-gray-100 rounded-full">
-                                    {user? (
-                                        <>
-                                            <img src={user.profileImageUrl} alt="profile" />
-                                        </>
-                                    ): (
-                                        <>
-                                            <User className="w-4 h-4 text-purple-600"/>
-                                        </>
-                                    )}
+                                    <ProfileAvatar />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-medium text-gray-900 truncate">
                                         {user.fullName}
                                     </p>
                                     <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                                    {user?.isGuest === true && (
+                                        <span className="inline-flex mt-1 px-2 py-0.5 text-[10px] font-medium text-purple-800 bg-purple-50 rounded-full">
+                                            Guest Mode
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                         </div>

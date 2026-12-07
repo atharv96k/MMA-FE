@@ -1,13 +1,11 @@
 import Dashboard from "../components/Dashboard.jsx";
 import {useUser} from "../hooks/useUser.jsx";
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
 import IncomeList from "../components/IncomeList.jsx";
-import log from "eslint-plugin-react/lib/util/log.js";
 import Modal from "../components/Modal.jsx";
-import {Plus} from "lucide-react";
 import AddIncomeForm from "../components/AddIncomeForm.jsx";
 import DeleteAlert from "../components/DeleteAlert.jsx";
 import IncomeOverview from "../components/IncomeOverview.jsx";
@@ -16,7 +14,7 @@ const Income = () => {
     useUser();
     const [incomeData, setIncomeData] = useState([]);
     const [categories, setCategories] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const isFetchingIncomeDetails = useRef(false);
 
     const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false);
     const [openDeleteAlert, setOpenDeleteAlert] = useState({
@@ -25,11 +23,9 @@ const Income = () => {
     });
 
     // Fetch income details from the API
-    const fetchIncomeDetails = async () => {
-        if (loading) return;
-
-        setLoading(true);
-
+    const fetchIncomeDetails = useCallback(async () => {
+        if (isFetchingIncomeDetails.current) return;
+        isFetchingIncomeDetails.current = true;
         try {
             const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_INCOMES);
             if (response.status === 200) {
@@ -39,12 +35,12 @@ const Income = () => {
             console.error('Failed to fetch income details:', error);
             toast.error(error.response?.data?.message || "Failed to fetch income details");
         }finally {
-            setLoading(false);
+            isFetchingIncomeDetails.current = false;
         }
-    }
+    }, []);
 
     // Fetch categories for income
-    const fetchIncomeCategories = async () => {
+    const fetchIncomeCategories = useCallback(async () => {
         try {
             const response = await axiosConfig.get(API_ENDPOINTS.CATEGORY_BY_TYPE("income"));
             if (response.status === 200) {
@@ -55,7 +51,7 @@ const Income = () => {
             console.log('Failed to fetch income categories:', error);
             toast.error(error.data?.message || "Failed to fetch income categories");
         }
-    }
+    }, []);
 
     //save the income details
     const handleAddIncome = async (income) => {
@@ -148,14 +144,16 @@ const Income = () => {
             }
         }catch(error) {
             console.error('Error emailing income details:', error);
-            toast.error(error.response?.data?.message || "Failed to email income");
+            toast.error(error.response?.status === 403
+                ? "Email reports are unavailable in guest mode."
+                : error.response?.data?.message || "Failed to email income");
         }
     }
 
     useEffect(() => {
         fetchIncomeDetails();
         fetchIncomeCategories()
-    }, []);
+    }, [fetchIncomeDetails, fetchIncomeCategories]);
 
     return (
         <Dashboard activeMenu="Income">

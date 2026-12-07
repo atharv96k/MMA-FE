@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import {useUser} from "../hooks/useUser.jsx";
 import axiosConfig from "../util/axiosConfig.jsx";
@@ -13,10 +12,9 @@ import DeleteAlert from "../components/DeleteAlert.jsx";
 
 const Expense = () => {
     useUser();
-    const navigate = useNavigate();
     const [expenseData, setExpenseData] = useState([]);
     const [categories, setCategories] = useState([]); // New state for expense categories
-    const [loading, setLoading] = useState(false);
+    const isFetchingExpenseDetails = useRef(false);
     const [openAddExpenseModal, setOpenAddExpenseModal] = useState(false);
     const [openDeleteAlert, setOpenDeleteAlert] = useState({
         show: false,
@@ -24,11 +22,9 @@ const Expense = () => {
     });
 
     // Get All Expense Details
-    const fetchExpenseDetails = async () => {
-        if (loading) return; // Prevent multiple fetches if already loading
-
-        setLoading(true);
-
+    const fetchExpenseDetails = useCallback(async () => {
+        if (isFetchingExpenseDetails.current) return;
+        isFetchingExpenseDetails.current = true;
         try {
             const response = await axiosConfig.get(
                 `${API_ENDPOINTS.GET_ALL_EXPENSE}`
@@ -41,12 +37,12 @@ const Expense = () => {
             console.error("Failed to fetch expense details:", error);
             toast.error("Failed to fetch expense details.");
         } finally {
-            setLoading(false);
+            isFetchingExpenseDetails.current = false;
         }
-    };
+    }, []);
 
     // New: Fetch Expense Categories
-    const fetchExpenseCategories = async () => {
+    const fetchExpenseCategories = useCallback(async () => {
         try {
             const response = await axiosConfig.get(
                 API_ENDPOINTS.CATEGORY_BY_TYPE("expense") // Fetch categories of type 'expense'
@@ -58,7 +54,7 @@ const Expense = () => {
             console.error("Failed to fetch expense categories:", error);
             toast.error("Failed to fetch expense categories.");
         }
-    };
+    }, []);
 
 
     // Handle Add Expense
@@ -168,14 +164,16 @@ const Expense = () => {
             }
         }catch (e) {
             console.error("Error emailing expense details:", e);
-            toast.error("Failed to email expense details. Please try again.");
+            toast.error(e.response?.status === 403
+                ? "Email reports are unavailable in guest mode."
+                : "Failed to email expense details. Please try again.");
         }
     }
 
     useEffect(() => {
         fetchExpenseDetails();
         fetchExpenseCategories(); // Fetch categories when component mounts
-    }, []);
+    }, [fetchExpenseDetails, fetchExpenseCategories]);
 
     return (
         <Dashboard activeMenu="Expense">

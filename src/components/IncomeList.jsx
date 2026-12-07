@@ -1,10 +1,13 @@
 import {Download, LoaderCircle, Mail} from "lucide-react";
 import TransactionInfoCard from "./TransactionInfoCard.jsx";
 import moment from "moment";
-import {useState} from "react";
+import {useContext, useState} from "react";
+import {AppContext} from "../context/AppContext.jsx";
 
 const IncomeList = ({transactions, onDelete, onDownload, onEmail}) => {
     const [loading, setLoading] = useState(false);
+    const {user} = useContext(AppContext);
+    const isGuest = user?.isGuest === true;
     const handleEmail = async () => {
         setLoading(true);
         try {
@@ -26,19 +29,21 @@ const IncomeList = ({transactions, onDelete, onDownload, onEmail}) => {
             <div className="flex items-center justify-between">
                 <h5 className="text-lg">Income Sources</h5>
                 <div className="flex items-center justify-end gap-2">
-                    <button disabled={loading} className="card-btn" onClick={handleEmail}>
-                        {loading ? (
-                            <>
-                                <LoaderCircle className="w-4 h-4 animate-spin"/>
-                                Emailing...
-                            </>
-                        ): (
-                            <>
-                                <Mail size={15} className="text-base" />
-                                Email
-                            </>
-                        )}
-                    </button>
+                    {!isGuest && (
+                        <button disabled={loading} className="card-btn" onClick={handleEmail}>
+                            {loading ? (
+                                <>
+                                    <LoaderCircle className="w-4 h-4 animate-spin"/>
+                                    Emailing...
+                                </>
+                            ): (
+                                <>
+                                    <Mail size={15} className="text-base" />
+                                    Email
+                                </>
+                            )}
+                        </button>
+                    )}
                     <button disabled={loading} className="card-btn" onClick={handleDownload}>
                         {loading ? (
                             <>

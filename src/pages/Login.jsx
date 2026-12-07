@@ -8,12 +8,14 @@ import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import {AppContext} from "../context/AppContext.jsx";
 import {LoaderCircle} from "lucide-react";
 import Header from "../components/Header.jsx";
+import GuestLoginButton from "../components/GuestLoginButton.jsx";
 
 const Login = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isGuestLoading, setIsGuestLoading] = useState(false);
     const {setUser} = useContext(AppContext);
 
     const navigate = useNavigate();
@@ -102,7 +104,7 @@ const Login = () => {
                                 </p>
                             )}
 
-                            <button disabled={isLoading} className={`btn-primary w-full py-3 text-lg font-medium flex items-center justify-center gap-2 ${isLoading ? 'opacity-60 cursor-not-allowed': ''}`} type="submit">
+                            <button disabled={isLoading || isGuestLoading} className={`btn-primary w-full py-3 text-lg font-medium flex items-center justify-center gap-2 ${isLoading || isGuestLoading ? 'opacity-60 cursor-not-allowed': ''}`} type="submit">
                                 {isLoading ? (
                                     <>
                                         <LoaderCircle className="animate-spin w-5 h-5" />
@@ -111,8 +113,13 @@ const Login = () => {
                                 ):("LOGIN")}
                             </button>
 
+                            <GuestLoginButton
+                                disabled={isLoading}
+                                onLoadingChange={setIsGuestLoading}
+                            />
+
                             <p className="text-sm text-slate-800 text-center mt-6">
-                                Don't have an account?
+                                Don&apos;t have an account?
                                 <Link to="/signup" className="font-medium text-primary underline hover:text-primary-dark transition-colors">Signup</Link>
                             </p>
                         </form>

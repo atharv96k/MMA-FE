@@ -20,12 +20,15 @@ export const useUser = () => {
                 const response = await axiosConfig.get(API_ENDPOINTS.GET_USER_INFO);
 
                 if (isMounted && response.data) {
-                    setUser(response.data);
+                    setUser({...response.data, isGuest: response.data.isGuest === true});
                 }
 
             }catch (error) {
                 console.log("Failed to fetch the user info", error);
                 if (isMounted) {
+                    if (error.response?.status === 401) {
+                        localStorage.removeItem("token");
+                    }
                     clearUser();
                     navigate("/login");
                 }

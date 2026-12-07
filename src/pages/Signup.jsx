@@ -10,6 +10,7 @@ import {LoaderCircle} from "lucide-react";
 import ProfilePhotoSelector from "../components/ProfilePhotoSelector.jsx";
 import uploadProfileImage from "../util/uploadProfileImage.js";
 import Header from "../components/Header.jsx";
+import GuestLoginButton from "../components/GuestLoginButton.jsx";
 
 const Signup = () => {
     const [fullName, setFullName] = useState("");
@@ -17,6 +18,7 @@ const Signup = () => {
     const [password, setPassword] = useState("");
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isGuestLoading, setIsGuestLoading] = useState(false);
     const [profilePhoto, setProfilePhoto] = useState(null);
 
     const navigate = useNavigate();
@@ -74,15 +76,15 @@ const Signup = () => {
     }
 
     return (
-        <div className="h-screen w-full flex flex-col">
+        <div className="min-h-screen w-full flex flex-col">
             <Header />
-            <div className="flex-grow w-full relative flex items-center justify-center overflow-hidden">
+            <div className="flex-grow w-full relative flex items-center justify-center py-6">
                 {/* Background image with blur*/}
                 <img src={assets.login_bg} alt="Background" className="absolute inset-0 w-full h-full object-cover filter blur-sm" />
 
                 <div className="relative z-10 w-full max-w-lg px-6">
 
-                    <div className="bg-white bg-opacity-95 backdrop-blur-sm rounded-lg shadow-2xl p-8 max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white bg-opacity-95 backdrop-blur-sm rounded-lg shadow-2xl p-8">
                         <h3 className="text-2xl font-semibold text-black text-center mb-2">
                             Create An Account
                         </h3>
@@ -128,7 +130,7 @@ const Signup = () => {
                                 </p>
                             )}
 
-                            <button disabled={isLoading} className={`btn-primary w-full py-3 text-lg font-medium flex items-center justify-center gap-2 ${isLoading ? 'opacity-60 cursor-not-allowed': ''}`} type="submit">
+                            <button disabled={isLoading || isGuestLoading} className={`btn-primary w-full py-3 text-lg font-medium flex items-center justify-center gap-2 ${isLoading || isGuestLoading ? 'opacity-60 cursor-not-allowed': ''}`} type="submit">
                                 {isLoading ? (
                                     <>
                                         <LoaderCircle className="animate-spin w-5 h-5" />
@@ -138,6 +140,11 @@ const Signup = () => {
                                     "SIGN UP"
                                 )}
                             </button>
+
+                            <GuestLoginButton
+                                disabled={isLoading}
+                                onLoadingChange={setIsGuestLoading}
+                            />
 
                             <p className="text-sm text-slate-800 text-center mt-6">
                                 Already have an account?
