@@ -1,5 +1,5 @@
 import {useContext, useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import {Link, useLocation, useNavigate} from "react-router-dom";
 import {assets} from "../assets/assets.js";
 import Input from "../components/Input.jsx";
 import {validateEmail} from "../util/validation.js";
@@ -12,9 +12,14 @@ import GuestLoginButton from "../components/GuestLoginButton.jsx";
 import {clearCachedData} from "../util/queryCache.js";
 
 const Login = () => {
+    const location = useLocation();
+    const [error, setError] = useState(() => {
+        const authMessage = location.state?.authMessage || sessionStorage.getItem("authMessage");
+        sessionStorage.removeItem("authMessage");
+        return authMessage;
+    });
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isGuestLoading, setIsGuestLoading] = useState(false);
     const {setUser} = useContext(AppContext);

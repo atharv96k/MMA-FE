@@ -19,21 +19,24 @@ export const useUser = () => {
 
         const fetchUserInfo = async () => {
             try {
-                const response = await axiosConfig.get(API_ENDPOINTS.GET_USER_INFO);
+                const response = await axiosConfig.get(API_ENDPOINTS.GET_USER_INFO, {timeout: 15000});
 
                 if (response.data && localStorage.getItem("token") === token) {
                     setUser({...response.data, isGuest: response.data.isGuest === true});
+                } else if (!response.data) {
+                    throw new Error("Profile response was empty");
                 }
 
             }catch (error) {
                 console.log("Failed to fetch the user info", error);
-                if (isMounted) {
-                    if (error.response?.status === 401) {
-                        clearCachedData();
-                        localStorage.removeItem("token");
-                    }
+                if (isMounted && localStorage.getItem("token") === token) {
+                    clearCachedData();
+                    localStorage.removeItem("token");
                     clearUser();
-                    navigate("/login");
+                    navigate("/login", {
+                        replace: true,
+                        state: {authMessage: "We couldn't restore your account. Please log in again."},
+                    });
                 }
             }
         }

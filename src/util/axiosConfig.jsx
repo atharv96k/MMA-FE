@@ -38,6 +38,7 @@ axiosConfig.interceptors.response.use((response) => {
         if (error.response.status === 401) {
             clearCachedData();
             localStorage.removeItem("token");
+            sessionStorage.setItem("authMessage", "Your session expired. Please log in again.");
             window.location.href = "/login";
         } else if (error.response.status === 500) {
             console.error("Server error. Please try again later");

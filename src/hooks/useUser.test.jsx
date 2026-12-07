@@ -21,6 +21,7 @@ const ProfileProbe = () => {
     return (
         <>
             <span data-testid="route">{location.pathname}</span>
+            <span data-testid="auth-message">{location.state?.authMessage || ""}</span>
             <span data-testid="guest">{user?.isGuest === true ? "guest" : "not-guest"}</span>
         </>
     );
@@ -61,7 +62,7 @@ describe("useUser", () => {
         await waitFor(() => {
             expect(screen.getByTestId("guest").textContent).toBe("guest");
         });
-        expect(axiosConfig.get).toHaveBeenCalledWith(API_ENDPOINTS.GET_USER_INFO);
+        expect(axiosConfig.get).toHaveBeenCalledWith(API_ENDPOINTS.GET_USER_INFO, {timeout: 15000});
         expect(screen.getByTestId("route").textContent).toBe("/dashboard");
     });
 
@@ -112,6 +113,19 @@ describe("useUser", () => {
             expect(screen.getByTestId("route").textContent).toBe("/login");
         });
         expect(localStorage.getItem("token")).toBeNull();
+        expect(screen.getByTestId("auth-message").textContent).toContain("Please log in again.");
         expect(screen.getByText("Login")).not.toBeNull();
+    });
+
+    it("clears the session and asks the user to log in after profile retrieval fails", async () => {
+        axiosConfig.get.mockRejectedValue(new Error("Network Error"));
+
+        renderProfileProbe();
+
+        await waitFor(() => {
+            expect(screen.getByTestId("route").textContent).toBe("/login");
+        });
+        expect(localStorage.getItem("token")).toBeNull();
+        expect(screen.getByTestId("auth-message").textContent).toContain("Please log in again.");
     });
 });

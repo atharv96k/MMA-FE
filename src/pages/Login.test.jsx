@@ -27,9 +27,9 @@ const AuthProbe = () => {
     );
 };
 
-const renderLogin = () => render(
+const renderLogin = (initialEntries = ["/login"]) => render(
     <AppContextProvider>
-        <MemoryRouter initialEntries={["/login"]}>
+        <MemoryRouter initialEntries={initialEntries}>
             <AuthProbe />
             <Routes>
                 <Route path="/login" element={<Login />} />
@@ -74,6 +74,15 @@ describe("Login", () => {
         });
 
         expect(await screen.findByText("Dashboard")).not.toBeNull();
+    });
+
+    it("shows a clear login-again message when the prior session could not be restored", () => {
+        renderLogin([{
+            pathname: "/login",
+            state: {authMessage: "We couldn't restore your account. Please log in again."}
+        }]);
+
+        expect(screen.getByText("We couldn't restore your account. Please log in again.")).not.toBeNull();
     });
 
     it("stores guest auth, updates the user, and redirects to the dashboard", async () => {
