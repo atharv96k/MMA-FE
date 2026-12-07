@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {Image, X} from "lucide-react";
 import EmojiPicker from "emoji-picker-react";
+import FinanceItemIcon from "./FinanceItemIcon.jsx";
 
 const EmojiPickerPopup = ({icon, onSelect}) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -15,7 +16,7 @@ const EmojiPickerPopup = ({icon, onSelect}) => {
                 className="flex items-center gap-4 cursor-pointer">
                 <div className="w-12 h-12 flex items-center justify-center text-2xl bg-purple-50 text-purple-500 rounded-lg">
                     {icon ? (
-                        <img src={icon} alt="Icon" className="w-12 h-12" />
+                        <FinanceItemIcon icon={icon} />
                     ): (
                         <Image />
                     )}
