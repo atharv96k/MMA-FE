@@ -11,22 +11,24 @@ import toast from "react-hot-toast";
 import RecentTransactions from "../components/RecentTransactions.jsx";
 import FinanceOverview from "../components/FinanceOverview.jsx";
 import Transactions from "../components/Transactions.jsx";
+import {fetchCachedData, getCachedData, QUERY_KEYS} from "../util/queryCache.js";
 
 const Home = () => {
     useUser();
 
     const navigate = useNavigate();
-    const [dashboardData, setDashboardData] = useState(null);
+    const [dashboardData, setDashboardData] = useState(() => getCachedData(QUERY_KEYS.dashboard) ?? null);
     const isFetchingDashboardData = useRef(false);
 
     const fetchDashboardData = useCallback(async () => {
         if (isFetchingDashboardData.current) return;
         isFetchingDashboardData.current = true;
         try {
-            const response = await axiosConfig.get(API_ENDPOINTS.DASHBOARD_DATA);
-            if (response.status === 200) {
-                setDashboardData(response.data);
-            }
+            const data = await fetchCachedData(QUERY_KEYS.dashboard, async () => {
+                const response = await axiosConfig.get(API_ENDPOINTS.DASHBOARD_DATA);
+                return response.data;
+            });
+            setDashboardData(data);
         }catch (error) {
             console.error('Something went wrong while fetching dashboard data:', error);
             toast.error('Something went wrong!');

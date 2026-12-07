@@ -9,11 +9,17 @@ import ExpenseList from "../components/ExpenseList.jsx";
 import Modal from "../components/Modal.jsx";
 import AddExpenseForm from "../components/AddExpenseForm.jsx";
 import DeleteAlert from "../components/DeleteAlert.jsx";
+import {
+    fetchCachedData,
+    getCachedData,
+    invalidateCachedData,
+    QUERY_KEYS,
+} from "../util/queryCache.js";
 
 const Expense = () => {
     useUser();
-    const [expenseData, setExpenseData] = useState([]);
-    const [categories, setCategories] = useState([]); // New state for expense categories
+    const [expenseData, setExpenseData] = useState(() => getCachedData(QUERY_KEYS.expenses) ?? []);
+    const [categories, setCategories] = useState(() => getCachedData(QUERY_KEYS.expenseCategories) ?? []);
     const isFetchingExpenseDetails = useRef(false);
     const [openAddExpenseModal, setOpenAddExpenseModal] = useState(false);
     const [openDeleteAlert, setOpenDeleteAlert] = useState({
@@ -26,13 +32,11 @@ const Expense = () => {
         if (isFetchingExpenseDetails.current) return;
         isFetchingExpenseDetails.current = true;
         try {
-            const response = await axiosConfig.get(
-                `${API_ENDPOINTS.GET_ALL_EXPENSE}`
-            );
-
-            if (response.data) {
-                setExpenseData(response.data);
-            }
+            const data = await fetchCachedData(QUERY_KEYS.expenses, async () => {
+                const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_EXPENSE);
+                return response.data;
+            });
+            setExpenseData(data);
         } catch (error) {
             console.error("Failed to fetch expense details:", error);
             toast.error("Failed to fetch expense details.");
@@ -44,12 +48,11 @@ const Expense = () => {
     // New: Fetch Expense Categories
     const fetchExpenseCategories = useCallback(async () => {
         try {
-            const response = await axiosConfig.get(
-                API_ENDPOINTS.CATEGORY_BY_TYPE("expense") // Fetch categories of type 'expense'
-            );
-            if (response.data) {
-                setCategories(response.data);
-            }
+            const data = await fetchCachedData(QUERY_KEYS.expenseCategories, async () => {
+                const response = await axiosConfig.get(API_ENDPOINTS.CATEGORY_BY_TYPE("expense"));
+                return response.data;
+            });
+            setCategories(data);
         } catch (error) {
             console.error("Failed to fetch expense categories:", error);
             toast.error("Failed to fetch expense categories.");
@@ -97,6 +100,7 @@ const Expense = () => {
                 icon,
             });
 
+            invalidateCachedData(QUERY_KEYS.expenses, QUERY_KEYS.dashboard);
             setOpenAddExpenseModal(false);
             toast.success("Expense added successfully");
             fetchExpenseDetails(); // Refresh expense list
@@ -115,6 +119,7 @@ const Expense = () => {
         try {
             await axiosConfig.delete(API_ENDPOINTS.DELETE_EXPENSE(id));
 
+            invalidateCachedData(QUERY_KEYS.expenses, QUERY_KEYS.dashboard);
             setOpenDeleteAlert({ show: false, data: null });
             toast.success("Expense details deleted successfully");
             fetchExpenseDetails();

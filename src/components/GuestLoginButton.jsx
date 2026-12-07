@@ -4,6 +4,7 @@ import {LoaderCircle} from "lucide-react";
 import {AppContext} from "../context/AppContext.jsx";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
+import {clearCachedData} from "../util/queryCache.js";
 
 const GuestLoginButton = ({disabled = false, onLoadingChange}) => {
     const [isLoading, setIsLoading] = useState(false);
@@ -24,6 +25,7 @@ const GuestLoginButton = ({disabled = false, onLoadingChange}) => {
                 throw new Error("Unable to start guest session. Please try again.");
             }
 
+            clearCachedData();
             localStorage.setItem("token", token);
             setUser({...user, isGuest: user.isGuest === true});
             navigate("/dashboard");

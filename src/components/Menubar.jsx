@@ -5,6 +5,7 @@ import {assets} from "../assets/assets.js";
 import {AppContext} from "../context/AppContext.jsx";
 import Sidebar from "./Sidebar.jsx";
 import ProfileAvatar from "./ProfileAvatar.jsx";
+import {clearCachedData} from "../util/queryCache.js";
 
 const Menubar = ({ activeMenu }) => {
     const [openSideMenu, setOpenSideMenu] = useState(false);
@@ -37,6 +38,7 @@ const Menubar = ({ activeMenu }) => {
     };
 
     const handleLogout = () => {
+        clearCachedData();
         localStorage.clear();
         clearUser();
         setShowDropdown(false);

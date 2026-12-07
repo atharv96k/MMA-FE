@@ -8,10 +8,16 @@ import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
 import Modal from "../components/Modal.jsx";
 import AddCategoryForm from "../components/AddCategoryForm.jsx";
+import {
+    fetchCachedData,
+    getCachedData,
+    invalidateCachedData,
+    QUERY_KEYS,
+} from "../util/queryCache.js";
 
 const Category = () => {
     useUser();
-    const [categoryData, setCategoryData] = useState([]);
+    const [categoryData, setCategoryData] = useState(() => getCachedData(QUERY_KEYS.categories) ?? []);
     const [openAddCategoryModal, setOpenAddCategoryModal] = useState(false);
     const [openEditCategoryModal, setOpenEditCategoryModal] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -21,11 +27,11 @@ const Category = () => {
         if (isFetchingCategoryDetails.current) return;
         isFetchingCategoryDetails.current = true;
         try {
-            const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_CATEGORIES);
-            if (response.status === 200) {
-                // console.log('categories',response.data);
-                setCategoryData(response.data);
-            }
+            const data = await fetchCachedData(QUERY_KEYS.categories, async () => {
+                const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_CATEGORIES);
+                return response.data;
+            });
+            setCategoryData(data);
         }catch(error) {
             // console.error('Something went wrong. Please try again.', error);
             toast.error(error.message);
@@ -59,6 +65,11 @@ const Category = () => {
         try {
             const response = await axiosConfig.post(API_ENDPOINTS.ADD_CATEGORY, {name, type, icon});
             if (response.status === 201) {
+                invalidateCachedData(
+                    QUERY_KEYS.categories,
+                    QUERY_KEYS.incomeCategories,
+                    QUERY_KEYS.expenseCategories,
+                );
                 toast.success("Category added successfully");
                 setOpenAddCategoryModal(false);
                 fetchCategoryDetails();
@@ -88,6 +99,11 @@ const Category = () => {
 
         try {
             await axiosConfig.put(API_ENDPOINTS.UPDATE_CATEGORY(id), {name, type, icon});
+            invalidateCachedData(
+                QUERY_KEYS.categories,
+                QUERY_KEYS.incomeCategories,
+                QUERY_KEYS.expenseCategories,
+            );
             setOpenEditCategoryModal(false);
             setSelectedCategory(null);
             toast.success("Category updated successfully");

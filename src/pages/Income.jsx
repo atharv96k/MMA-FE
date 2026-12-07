@@ -9,11 +9,17 @@ import Modal from "../components/Modal.jsx";
 import AddIncomeForm from "../components/AddIncomeForm.jsx";
 import DeleteAlert from "../components/DeleteAlert.jsx";
 import IncomeOverview from "../components/IncomeOverview.jsx";
+import {
+    fetchCachedData,
+    getCachedData,
+    invalidateCachedData,
+    QUERY_KEYS,
+} from "../util/queryCache.js";
 
 const Income = () => {
     useUser();
-    const [incomeData, setIncomeData] = useState([]);
-    const [categories, setCategories] = useState([]);
+    const [incomeData, setIncomeData] = useState(() => getCachedData(QUERY_KEYS.incomes) ?? []);
+    const [categories, setCategories] = useState(() => getCachedData(QUERY_KEYS.incomeCategories) ?? []);
     const isFetchingIncomeDetails = useRef(false);
 
     const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false);
@@ -27,10 +33,11 @@ const Income = () => {
         if (isFetchingIncomeDetails.current) return;
         isFetchingIncomeDetails.current = true;
         try {
-            const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_INCOMES);
-            if (response.status === 200) {
-               setIncomeData(response.data);
-            }
+            const data = await fetchCachedData(QUERY_KEYS.incomes, async () => {
+                const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_INCOMES);
+                return response.data;
+            });
+            setIncomeData(data);
         }catch(error) {
             console.error('Failed to fetch income details:', error);
             toast.error(error.response?.data?.message || "Failed to fetch income details");
@@ -42,11 +49,11 @@ const Income = () => {
     // Fetch categories for income
     const fetchIncomeCategories = useCallback(async () => {
         try {
-            const response = await axiosConfig.get(API_ENDPOINTS.CATEGORY_BY_TYPE("income"));
-            if (response.status === 200) {
-                console.log('income categories', response.data);
-                setCategories(response.data);
-            }
+            const data = await fetchCachedData(QUERY_KEYS.incomeCategories, async () => {
+                const response = await axiosConfig.get(API_ENDPOINTS.CATEGORY_BY_TYPE("income"));
+                return response.data;
+            });
+            setCategories(data);
         }catch(error) {
             console.log('Failed to fetch income categories:', error);
             toast.error(error.data?.message || "Failed to fetch income categories");
@@ -93,6 +100,7 @@ const Income = () => {
                 categoryId,
             })
             if (response.status === 201) {
+                invalidateCachedData(QUERY_KEYS.incomes, QUERY_KEYS.dashboard);
                 setOpenAddIncomeModal(false);
                 toast.success("Income added successfully");
                 fetchIncomeDetails();
@@ -108,6 +116,7 @@ const Income = () => {
     const deleteIncome = async (id) => {
         try {
             await axiosConfig.delete(API_ENDPOINTS.DELETE_INCOME(id));
+            invalidateCachedData(QUERY_KEYS.incomes, QUERY_KEYS.dashboard);
             setOpenDeleteAlert({show: false, data: null});
             toast.success("Income deleted successfully");
             fetchIncomeDetails();

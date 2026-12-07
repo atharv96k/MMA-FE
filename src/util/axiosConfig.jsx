@@ -1,5 +1,6 @@
 import axios from "axios";
 import {BASE_URL} from "./apiEndpoints.js";
+import {clearCachedData} from "./queryCache.js";
 
 const axiosConfig = axios.create({
     baseURL: BASE_URL,
@@ -35,6 +36,7 @@ axiosConfig.interceptors.response.use((response) => {
 }, (error) => {
     if(error.response) {
         if (error.response.status === 401) {
+            clearCachedData();
             localStorage.removeItem("token");
             window.location.href = "/login";
         } else if (error.response.status === 500) {

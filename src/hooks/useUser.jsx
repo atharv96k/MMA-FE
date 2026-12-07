@@ -3,6 +3,7 @@ import {AppContext} from "../context/AppContext.jsx";
 import {useNavigate} from "react-router-dom";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
+import {clearCachedData} from "../util/queryCache.js";
 
 export const useUser = () => {
     const {user, setUser, clearUser} = useContext(AppContext);
@@ -27,6 +28,7 @@ export const useUser = () => {
                 console.log("Failed to fetch the user info", error);
                 if (isMounted) {
                     if (error.response?.status === 401) {
+                        clearCachedData();
                         localStorage.removeItem("token");
                     }
                     clearUser();

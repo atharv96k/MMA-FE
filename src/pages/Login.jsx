@@ -9,6 +9,7 @@ import {AppContext} from "../context/AppContext.jsx";
 import {LoaderCircle} from "lucide-react";
 import Header from "../components/Header.jsx";
 import GuestLoginButton from "../components/GuestLoginButton.jsx";
+import {clearCachedData} from "../util/queryCache.js";
 
 const Login = () => {
     const [email, setEmail] = useState("");
@@ -46,6 +47,7 @@ const Login = () => {
             });
             const {token, user} = response.data;
             if (token) {
+                clearCachedData();
                 localStorage.setItem("token", token);
                 setUser(user);
                 navigate("/dashboard");
