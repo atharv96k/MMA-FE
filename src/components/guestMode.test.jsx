@@ -121,6 +121,7 @@ describe("guest mode UI", () => {
 
     it("clears guest state and persisted auth when logging out", async () => {
         localStorage.setItem("token", "guest-jwt");
+        sessionStorage.setItem("authMessage", "Your session expired. Please log in again.");
 
         render(
             <AppContextProvider>
@@ -141,5 +142,6 @@ describe("guest mode UI", () => {
         expect(screen.getByTestId("route").textContent).toBe("/login");
         expect(screen.getByTestId("guest-state").textContent).toBe("signed-out");
         expect(localStorage.getItem("token")).toBeNull();
+        expect(sessionStorage.getItem("authMessage")).toBeNull();
     });
 });

@@ -40,6 +40,7 @@ const Menubar = ({ activeMenu }) => {
     const handleLogout = () => {
         clearCachedData();
         localStorage.clear();
+        sessionStorage.removeItem("authMessage");
         clearUser();
         setShowDropdown(false);
         navigate("/login");
