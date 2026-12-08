@@ -36,6 +36,16 @@ axiosConfig.interceptors.response.use((response) => {
 }, (error) => {
     if(error.response) {
         if (error.response.status === 401) {
+            const activeToken = localStorage.getItem("token");
+            const authorization = error.config?.headers?.Authorization;
+            const requestToken = typeof authorization === "string"
+                ? authorization.replace(/^Bearer\s+/i, "")
+                : null;
+
+            if (!activeToken || (requestToken && requestToken !== activeToken)) {
+                return Promise.reject(error);
+            }
+
             clearCachedData();
             localStorage.removeItem("token");
             sessionStorage.setItem("authMessage", "Your session expired. Please log in again.");
