@@ -75,7 +75,7 @@ const Login = () => {
             <Header />
             <div className="flex-grow w-full relative flex items-center justify-center overflow-hidden">
                 {/* Background image with blur*/}
-                <img src={assets.login_bg} alt="Background" className="absolute inset-0 w-full h-full object-cover filter blur-sm" />
+                <img src={assets.login_bg} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover filter blur-[2px]" />
 
                 <div className="relative z-10 w-full max-w-md px-6">
 
